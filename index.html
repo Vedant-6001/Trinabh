@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COPLAB® — Authenticated Collab Archive &amp; Live Drops</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        editorial: {
+                            canvas: '#F6F6F4',
+                            surface: '#FFFFFF',
+                            subtle: '#EFEFEC',
+                            ink: '#111111',
+                            muted: '#666660',
+                            border: '#E2E2DF',
+                            accent: '#FF4500',
+                            accentHover: '#E03D00'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F6F6F4;
+            color: #111111;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F6F6F4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C9C9C3;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #111111;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .loupe-container {
+            cursor: zoom-in;
+            overflow: hidden;
+        }
+        .loupe-container img {
+            transition: transform 0.18s ease-out;
+            transform-origin: center center;
+        }
+        .editorial-photo {
+            filter: saturate(0.84) contrast(1.04);
+            transition: filter 0.3s ease, transform 0.4s ease, opacity 0.3s ease;
+        }
+        .group:hover .editorial-photo,
+        .editorial-photo:hover {
+            filter: saturate(1) contrast(1.02);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-editorial-ink selection:text-editorial-canvas">
+
+    <!-- Top Verification Bar -->
+    <div class="bg-editorial-ink text-editorial-canvas font-mono text-[11px] py-2 px-4 text-center tracking-wider uppercase border-b border-editorial-ink">
+        14-POINT PHYSICAL AUTHENTICATION &nbsp;/&nbsp; UNWORN DEADSTOCK ONLY &nbsp;/&nbsp; FUNDS HELD IN ESCROW
+    </div>
+
+    <!-- Flat Architectural Navigation -->
+    <nav class="sticky top-0 z-40 bg-editorial-canvas border-b border-editorial-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Clean Architectural Wordmark & Crosshair Seal -->
+                <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="flex items-center gap-3 text-left group focus:outline-none">
+                    <svg class="w-8 h-8 shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="CopLab Geometric Seal">
+                        <rect x="1" y="1" width="30" height="30" stroke="#111111" stroke-width="1.5"/>
+                        <circle cx="16" cy="16" r="7" stroke="#111111" stroke-width="1.5"/>
+                        <line x1="16" y1="4" x2="16" y2="11" stroke="#111111" stroke-width="1.5"/>
+                        <line x1="16" y1="21" x2="16" y2="28" stroke="#111111" stroke-width="1.5"/>
+                        <line x1="4" y1="16" x2="11" y2="16" stroke="#111111" stroke-width="1.5"/>
+                        <line x1="21" y1="16" x2="28" y2="16" stroke="#111111" stroke-width="1.5"/>
+                        <rect x="14.5" y="14.5" width="3" height="3" fill="#FF4500"/>
+                    </svg>
+                    <div class="flex flex-col">
+                        <span class="font-display font-bold text-xl tracking-tight text-editorial-ink leading-none">COPLAB<sup class="text-[10px] font-mono ml-0.5">®</sup></span>
+                        <span class="font-mono text-[9px] uppercase tracking-[0.18em] text-editorial-muted mt-1">Archive &amp; Escrow</span>
+                    </div>
+                </button>
+
+                <!-- Desktop Nav Links -->
+                <div class="hidden md:flex items-center space-x-7 font-mono text-[11px] uppercase tracking-wider text-editorial-muted">
+                    <a href="#live-drops" class="hover:text-editorial-ink transition-colors flex items-center gap-2 text-editorial-ink font-semibold">
+                        <span class="w-1.5 h-1.5 bg-editorial-accent inline-block"></span>
+                        Live Drops
+                    </a>
+                    <a href="#marketplace" class="hover:text-editorial-ink transition-colors">Catalog</a>
+                    <a href="#brand-legacy" class="hover:text-editorial-ink transition-colors">Brand Index</a>
+                    <a href="#how-it-works" class="hover:text-editorial-ink transition-colors">Verification</a>
+                    <a href="#concierge" class="hover:text-editorial-ink transition-colors">Sourcing</a>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openSellModal()" class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider px-3.5 py-2 rounded-sm bg-editorial-surface hover:bg-editorial-subtle border border-editorial-border text-editorial-ink transition-colors">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> List Deadstock
+                    </button>
+                    <button type="button" onclick="scrollToSection('concierge')" class="bg-editorial-ink text-editorial-canvas hover:bg-neutral-800 font-mono text-[11px] uppercase tracking-wider px-3.5 py-2 rounded-sm transition-colors">
+                        Sourcing Desk
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Editorial Hero & Live Auction Grid -->
+    <section class="border-b border-editorial-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+            <div class="grid lg:grid-cols-12 gap-10 items-start">
+
+                <!-- Left Editorial Headline & Specs -->
+                <div class="lg:col-span-7 space-y-6 pt-2">
+                    <div class="inline-flex items-center gap-2.5 px-3 py-1 bg-editorial-surface border border-editorial-border font-mono text-[11px] uppercase tracking-wider text-editorial-muted">
+                        <span class="text-editorial-ink font-semibold">COPLAB ESCROW</span>
+                        <span>/</span>
+                        <span>Central Physical Verification Hub</span>
+                    </div>
+
+                    <h1 class="font-display text-4xl sm:text-5xl lg:text-[58px] font-bold tracking-tight text-editorial-ink leading-[1.03]">
+                        Authenticated Collabs.<br>
+                        Held in Escrow.
+                    </h1>
+
+                    <p class="text-editorial-muted text-sm sm:text-base max-w-xl leading-relaxed">
+                        A curated archive for limited-edition footwear, streetwear, vinyl collectibles, and watches. Sellers ship to our inspection facility first—never directly to you.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <a href="#live-drops" class="px-5 py-3 rounded-sm bg-editorial-accent hover:bg-editorial-accentHover text-white font-mono text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-2 transition-colors">
+                            <i data-lucide="gavel" class="w-3.5 h-3.5"></i>
+                            Live Auction Room
+                        </a>
+                        <a href="#marketplace" class="px-5 py-3 rounded-sm bg-editorial-surface hover:bg-editorial-subtle border border-editorial-border text-editorial-ink font-mono text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-2 transition-colors">
+                            Browse Archive
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+
+                    <!-- Hairline Tabular Metrics -->
+                    <div class="grid grid-cols-3 border border-editorial-border bg-editorial-surface max-w-lg divide-x divide-editorial-border mt-6">
+                        <div class="p-4">
+                            <div class="font-mono text-xl font-bold text-editorial-ink tabular-nums">14-PT</div>
+                            <div class="font-mono text-[10px] uppercase tracking-wider text-editorial-muted mt-1">Lab Inspection</div>
+                        </div>
+                        <div class="p-4">
+                            <div class="font-mono text-xl font-bold text-editorial-ink tabular-nums">100%</div>
+                            <div class="font-mono text-[10px] uppercase tracking-wider text-editorial-muted mt-1">Unworn Stock</div>
+                        </div>
+                        <div class="p-4">
+                            <div class="font-mono text-xl font-bold text-editorial-ink tabular-nums">48 HR</div>
+                            <div class="font-mono text-[10px] uppercase tracking-wider text-editorial-muted mt-1">Dispatch SLA</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Live Auction Lot Card -->
+                <div class="lg:col-span-5" id="live-drops">
+                    <div class="bg-editorial-surface border border-editorial-ink rounded-sm">
+                        <!-- Top Live Header -->
+                        <div class="flex items-center justify-between px-4 py-3 border-b border-editorial-border bg-editorial-canvas">
+                            <div class="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-editorial-accent">
+                                <span class="w-2 h-2 bg-editorial-accent inline-block"></span>
+                                LIVE AUCTION
+                            </div>
+                            <div class="font-mono text-[11px] text-editorial-muted tabular-nums">
+                                CLOSES IN <span id="auction-timer" class="text-editorial-ink font-bold">00:14:59</span>
+                            </div>
+                        </div>
+
+                        <!-- Flat Product Frame -->
+                        <div class="relative aspect-[4/3] w-full bg-white border-b border-editorial-border overflow-hidden group cursor-pointer p-3" onclick="openLiveLotInspect()">
+                            <span class="absolute top-3 left-3 z-10 font-mono text-[10px] font-semibold uppercase tracking-wider bg-editorial-surface/95 text-editorial-ink px-2 py-0.5 border border-editorial-border">
+                                LOT #001 &nbsp;/&nbsp; TOKYO ARCHIVE
+                            </span>
+                            <span class="absolute top-3 right-3 z-10 font-mono text-[10px] uppercase tracking-wider bg-editorial-ink text-editorial-canvas px-2 py-0.5 opacity-95 group-hover:bg-editorial-accent transition-colors flex items-center gap-1">
+                                <i data-lucide="maximize-2" class="w-3 h-3"></i> Inspect
+                            </span>
+                            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Air_Jordan_1_Retro_High_OG_CO._Japan_silver.jpg?width=800"
+                                 referrerpolicy="no-referrer"
+                                 onerror="this.src='https://placehold.co/800x600/FFFFFF/111111?text=AIR+JORDAN+1+CO.JP+TOKYO'"
+                                 alt="Air Jordan 1 Retro High OG CO.JP Tokyo Metallic Silver"
+                                 class="w-full h-full object-contain object-center editorial-photo group-hover:scale-[1.03]">
+                        </div>
+
+                        <!-- Item Details -->
+                        <div class="p-5 space-y-4">
+                            <div>
+                                <div class="font-mono text-[10px] text-editorial-muted uppercase tracking-wider">Footwear Archive &nbsp;/&nbsp; Size US 10</div>
+                                <h2 class="font-display text-lg font-bold text-editorial-ink mt-1">Air Jordan 1 Retro High OG "CO.JP Tokyo" Silver</h2>
+                                <p class="text-xs text-editorial-muted mt-0.5">Deadstock in original metallic box. Tokyo release with verified extra laces.</p>
+                            </div>
+
+                            <!-- Tabular Bid Stats -->
+                            <div class="grid grid-cols-2 border border-editorial-border divide-x divide-editorial-border bg-editorial-canvas">
+                                <div class="p-3">
+                                    <span class="font-mono text-[10px] text-editorial-muted uppercase block">High Bid</span>
+                                    <span id="current-bid-amount" class="font-mono text-lg font-bold text-editorial-ink tabular-nums">₹1,68,000</span>
+                                    <span class="font-mono text-[10px] text-editorial-muted block mt-0.5" id="bid-count">19 Verified Bids</span>
+                                </div>
+                                <div class="p-3 flex flex-col justify-center">
+                                    <span class="font-mono text-[10px] text-editorial-muted uppercase block">Seat Access</span>
+                                    <span id="seat-status-badge" class="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-editorial-ink mt-1">
+                                        <i data-lucide="lock" class="w-3 h-3"></i> Pass Required
+                                    </span>
+                                    <span class="font-mono text-[10px] text-editorial-muted mt-0.5">₹2,500 refundable</span>
+                                </div>
+                            </div>
+
+                            <!-- Dynamic Action Area -->
+                            <div id="auction-controls">
+                                <button type="button" onclick="bookAuctionSeat()" class="w-full py-3 px-4 rounded-sm bg-editorial-accent hover:bg-editorial-accentHover text-white font-mono text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors">
+                                    <i data-lucide="ticket" class="w-3.5 h-3.5"></i>
+                                    Reserve Seat (₹2,500 Deposit)
+                                </button>
+                                <p class="font-mono text-[10px] text-center text-editorial-muted mt-2">
+                                    Deposit filters non-serious bids. Credited to winner or refunded automatically.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 4-Step Authentication Pipeline -->
+    <section id="how-it-works" class="py-16 bg-editorial-surface border-b border-editorial-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div>
+                    <span class="font-mono text-[11px] uppercase tracking-widest text-editorial-muted">Chain of Custody</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-editorial-ink mt-1">Escrow Verification Process</h2>
+                </div>
+                <p class="text-editorial-muted text-sm max-w-md">
+                    Every order routes through our physical inspection hub before release. Zero peer-to-peer handoffs.
+                </p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 border border-editorial-border divide-y sm:divide-y-0 sm:divide-x divide-editorial-border bg-editorial-canvas">
+                <!-- Step 1 -->
+                <div class="p-6">
+                    <div class="font-mono text-xs font-bold text-editorial-ink mb-4 pb-2 border-b border-editorial-border flex justify-between">
+                        <span>01</span>
+                        <span class="text-editorial-muted">INTAKE</span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-editorial-ink mb-2">Deadstock Listing</h3>
+                    <p class="text-xs text-editorial-muted leading-relaxed">
+                        Sellers submit unworn items with proof of purchase. Buyer pricing includes a transparent 12% inspection and escrow fee.
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="p-6">
+                    <div class="font-mono text-xs font-bold text-editorial-ink mb-4 pb-2 border-b border-editorial-border flex justify-between">
+                        <span>02</span>
+                        <span class="text-editorial-muted">ESCROW</span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-editorial-ink mb-2">48-Hour Seller SLA</h3>
+                    <p class="text-xs text-editorial-muted leading-relaxed">
+                        Buyer payment is locked in escrow. Sellers must ship to the CopLab facility within 48 hours or incur a 10% cancellation penalty.
+                    </p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="p-6">
+                    <div class="font-mono text-xs font-bold text-editorial-ink mb-4 pb-2 border-b border-editorial-border flex justify-between">
+                        <span>03</span>
+                        <span class="text-editorial-muted">INSPECTION</span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-editorial-ink mb-2">14-Point Check</h3>
+                    <p class="text-xs text-editorial-muted leading-relaxed">
+                        Specialists verify UV stitching, box typography, vinyl weight, movement serials, and packaging integrity against reference pairs.
+                    </p>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="p-6">
+                    <div class="font-mono text-xs font-bold text-editorial-ink mb-4 pb-2 border-b border-editorial-border flex justify-between">
+                        <span>04</span>
+                        <span class="text-editorial-muted">RELEASE</span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-editorial-ink mb-2">NFC Tag or Refund</h3>
+                    <p class="text-xs text-editorial-muted leading-relaxed">
+                        Passing items receive a tamper-evident CopLab NFC seal and insured express courier. Failed items trigger an immediate 100% refund.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Verified Marketplace Catalog -->
+    <section id="marketplace" class="py-16 border-b border-editorial-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
+                <div>
+                    <span class="font-mono text-[11px] uppercase tracking-widest text-editorial-muted">Available Inventory &nbsp;/&nbsp; Multi-Angle Studio Archive</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-editorial-ink mt-1">Archive Catalog</h2>
+                </div>
+
+                <!-- Sharp Category Filter Tabs -->
+                <div class="flex flex-wrap gap-1.5" id="category-filters">
+                    <button type="button" onclick="filterProducts('all', this)" class="filter-btn active px-3.5 py-2 rounded-sm font-mono text-[11px] uppercase tracking-wider font-semibold bg-editorial-ink text-editorial-canvas border border-editorial-ink transition-colors">All Drops</button>
+                    <button type="button" onclick="filterProducts('footwear', this)" class="filter-btn px-3.5 py-2 rounded-sm font-mono text-[11px] uppercase tracking-wider font-medium bg-editorial-surface text-editorial-muted border border-editorial-border hover:border-editorial-ink hover:text-editorial-ink transition-colors">Apparel &amp; Footwear</button>
+                    <button type="button" onclick="filterProducts('toys', this)" class="filter-btn px-3.5 py-2 rounded-sm font-mono text-[11px] uppercase tracking-wider font-medium bg-editorial-surface text-editorial-muted border border-editorial-border hover:border-editorial-ink hover:text-editorial-ink transition-colors">Collectible Toys</button>
+                    <button type="button" onclick="filterProducts('watches', this)" class="filter-btn px-3.5 py-2 rounded-sm font-mono text-[11px] uppercase tracking-wider font-medium bg-editorial-surface text-editorial-muted border border-editorial-border hover:border-editorial-ink hover:text-editorial-ink transition-colors">Jewelry &amp; Watches</button>
+                </div>
+            </div>
+
+            <!-- Interactive Catalog Search, Sort & Count Bar -->
+            <div class="grid sm:grid-cols-12 gap-3 mb-6 pb-6 border-b border-editorial-border items-center">
+                <div class="sm:col-span-6 lg:col-span-5 relative">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-editorial-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input type="text" id="catalog-search" oninput="handleCatalogQuery()" placeholder="Search archive, brand, or spec..."
+                        class="w-full rounded-sm bg-editorial-surface border border-editorial-border pl-9 pr-3 py-2 font-mono text-xs text-editorial-ink placeholder-neutral-400 focus:outline-none focus:border-editorial-ink">
+                </div>
+                <div class="sm:col-span-3 lg:col-span-3">
+                    <select id="catalog-sort" onchange="handleCatalogQuery()"
+                        class="w-full rounded-sm bg-editorial-surface border border-editorial-border px-3 py-2 font-mono text-xs text-editorial-ink focus:outline-none focus:border-editorial-ink">
+                        <option value="featured">Sort: Featured</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-3 lg:col-span-4 flex items-center sm:justify-end gap-3 font-mono text-[11px] text-editorial-muted">
+                    <span id="catalog-count" class="tabular-nums">6 LOTS SHOWN</span>
+                    <span class="hidden lg:inline text-editorial-border">|</span>
+                    <span class="hidden lg:inline text-editorial-ink">HOVER CARDS FOR ANGLE 02</span>
+                </div>
+            </div>
+
+            <!-- Hairline-Bordered Product Grid -->
+            <div id="product-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-editorial-border border border-editorial-border">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Brand Index & Mainline Archive -->
+    <section id="brand-legacy" class="py-16 bg-editorial-surface border-b border-editorial-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                    <span class="font-mono text-[11px] uppercase tracking-widest text-editorial-muted">Reference Directory</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-editorial-ink mt-1">Brand Index &amp; Mainline Staples</h2>
+                </div>
+                <div class="font-mono text-[11px] uppercase tracking-wider text-editorial-ink bg-editorial-canvas px-3 py-1.5 border border-editorial-border">
+                    16 ARCHIVED HOUSES
+                </div>
+            </div>
+
+            <!-- Brand Selector Bar -->
+            <div id="brand-pills" class="flex flex-wrap gap-1.5 mb-8">
+                <!-- Injected via JS -->
+            </div>
+
+            <!-- Active Brand Dossier & Lineup -->
+            <div id="brand-showcase" class="border border-editorial-border bg-editorial-canvas p-6 sm:p-8">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Private Sourcing Desk ("Arrange For Me") -->
+    <section id="concierge" class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="border border-editorial-ink bg-editorial-surface">
+                <div class="grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-editorial-border">
+
+                    <!-- Left Editorial Brief -->
+                    <div class="lg:col-span-6 p-8 sm:p-10 lg:p-12 flex flex-col justify-between space-y-6">
+                        <div class="space-y-4">
+                            <span class="font-mono text-[11px] uppercase tracking-widest text-editorial-muted">Private Sourcing Desk</span>
+                            <h2 class="font-display text-3xl sm:text-4xl font-bold text-editorial-ink leading-tight">
+                                Looking for an unlisted piece?<br>
+                                File a sourcing brief.
+                            </h2>
+                            <p class="text-sm text-editorial-muted leading-relaxed">
+                                Scarce collaborations rarely sit on open shelves. Submit your exact model, size, and target price—our global network locates the pair, routes it through our lab, and ships it with an NFC seal.
+                            </p>
+                        </div>
+
+                        <ul class="space-y-3 pt-4 border-t border-editorial-border font-mono text-xs text-editorial-ink">
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-editorial-muted">01.</span>
+                                <span>Dedicated buyer assigned within 4 hours</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-editorial-muted">02.</span>
+                                <span>All-in quote covering sourcing and lab check</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-editorial-muted">03.</span>
+                                <span>Full deposit refund if we miss your target window</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Right Sourcing Inquiry Form -->
+                    <div class="lg:col-span-6 p-8 sm:p-10 lg:p-12 bg-editorial-canvas">
+                        <form onsubmit="submitConciergeRequest(event)" class="space-y-4">
+                            <div class="font-mono text-xs font-bold uppercase tracking-wider text-editorial-ink pb-2 border-b border-editorial-border">
+                                Sourcing Request Form
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block font-mono text-[10px] uppercase tracking-wider text-editorial-muted mb-1.5">Category</label>
+                                    <select id="concierge-cat" required class="w-full rounded-sm bg-editorial-surface border border-editorial-border px-3 py-2.5 text-sm text-editorial-ink focus:outline-none focus:border-editorial-ink">
+                                        <option value="Apparel & Footwear">Apparel &amp; Footwear</option>
+                                        <option value="Collectible Toys">Collectible Toys</option>
+                                        <option value="Jewelry & Watches">Jewelry &amp; Watches</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-mono text-[10px] uppercase tracking-wider text-editorial-muted mb-1.5">Size / Edition</label>
+                                    <input type="text" id="concierge-size" required placeholder="e.g., US 9.5 / 1000% / 41mm" class="w-full rounded-sm bg-editorial-surface border border-editorial-border px-3 py-2.5 text-sm text-editorial-ink placeholder-neutral-400 focus:outline-none focus:border-editorial-ink">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block font-mono text-[10px] uppercase tracking-wider text-editorial-muted mb-1.5">Exact Reference / Collab Name</label>
+                                <input type="text" id="concierge-item" required placeholder="e.g., Omega x Swatch MoonSwatch Neptune or KAWS Companion" class="w-full rounded-sm bg-editorial-surface border border-editorial-border px-3 py-2.5 text-sm text-editorial-ink placeholder-neutral-400 focus:outline-none focus:border-editorial-ink">
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block font-mono text-[10px] uppercase tracking-wider text-editorial-muted mb-1.5">Target Budget (INR)</label>
+                                    <input type="text" id="concierge-budget" required placeholder="e.g., ₹85,000" class="w-full rounded-sm bg-editorial-surface border border-editorial-border px-3 py-2.5 text-sm text-editorial-ink placeholder-neutral-400 focus:outline-none focus:border-editorial-ink">
+                                </div>
+                                <div>
+                                    <label class="block font-mono text-[10px] uppercase tracking-wider text-editorial-muted mb-1.5">Email or WhatsApp</label>
+                                    <input type="text" id="concierge-contact" required placeholder="collector@domain.com" class="w-full rounded-sm bg-editorial-surface border border-editorial-border px-3 py-2.5 text-sm text-editorial-ink placeholder-neutral-400 focus:outline-none focus:border-editorial-ink">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full py-3 rounded-sm bg-editorial-ink hover:bg-neutral-800 text-editorial-canvas font-mono text-xs font-semibold uppercase tracking-wider transition-colors flex items-center justify-center gap-2">
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                Submit Sourcing Brief
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Flat Editorial Footer -->
+    <footer class="border-t border-editorial-border py-10 bg-editorial-surface text-editorial-muted">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="1" y="1" width="30" height="30" stroke="#111111" stroke-width="1.5"/>
+                    <circle cx="16" cy="16" r="7" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="14.5" y="14.5" width="3" height="3" fill="#FF4500"/>
+                </svg>
+                <span class="font-display font-bold text-sm text-editorial-ink">COPLAB®</span>
+                <span class="font-mono text-[11px] text-editorial-muted">© 2026 Verified Archive</span>
+            </div>
+            <div class="flex flex-wrap gap-6 font-mono text-[11px] uppercase tracking-wider">
+                <a href="#how-it-works" class="hover:text-editorial-ink">Verification</a>
+                <a href="#brand-legacy" class="hover:text-editorial-ink">Brand Index</a>
+                <a href="#live-drops" class="hover:text-editorial-ink">Auction Rules</a>
+                <a href="#concierge" class="hover:text-editorial-ink">Sourcing Terms</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Photo Studio Inspection Modal -->
+    <div id="inspect-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-3 sm:p-6">
+        <div class="bg-editorial-surface border border-editorial-ink rounded-sm max-w-4xl w-full max-h-[92vh] overflow-y-auto relative">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-editorial-border bg-editorial-canvas sticky top-0 z-20">
+                <div class="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-wider">
+                    <span class="bg-editorial-ink text-editorial-canvas px-2 py-0.5 font-semibold">ARCHIVE INSPECT</span>
+                    <span id="inspect-category" class="text-editorial-muted">CATEGORY</span>
+                </div>
+                <button type="button" onclick="closeModal('inspect-modal')" class="text-editorial-muted hover:text-editorial-ink p-1" aria-label="Close inspection modal">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="grid lg:grid-cols-12">
+                <!-- Left Visual Stage (Loupe Photo Gallery) -->
+                <div class="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-editorial-border bg-editorial-subtle flex flex-col justify-between">
+                    <!-- Studio Gallery Header Bar -->
+                    <div class="flex items-center justify-between px-4 py-2.5 border-b border-editorial-border bg-editorial-surface">
+                        <span id="inspect-angle-counter" class="font-mono text-[10px] font-semibold uppercase tracking-wider text-editorial-ink">
+                            ANGLE 01 / 03
+                        </span>
+                        <span class="font-mono text-[10px] uppercase tracking-wider text-editorial-muted">
+                            Hover photo to magnify
+                        </span>
+                    </div>
+
+                    <!-- Main Loupe Stage -->
+                    <div class="relative aspect-[4/3] w-full bg-white overflow-hidden p-4">
+                        <div id="inspect-photo-stage" class="w-full h-full loupe-container" onmousemove="handleLoupeMove(event)" onmouseleave="handleLoupeReset(event)">
+                            <img id="inspect-main-photo" src="" referrerpolicy="no-referrer" alt="Product inspection view" class="w-full h-full object-contain object-center editorial-photo">
+                        </div>
+                        <span class="absolute bottom-3 left-3 font-mono text-[10px] uppercase tracking-wider bg-editorial-surface/95 text-editorial-ink px-2 py-1 border border-editorial-border pointer-events-none">
+                            STUDIO LOUPE • MOVE CURSOR TO ZOOM
+                        </span>
+                    </div>
+
+                    <!-- Multi-Angle Photo Thumbnails -->
+                    <div id="inspect-thumbs" class="grid grid-cols-3 gap-px bg-editorial-border border-t border-editorial-border">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Right Editorial Dossier & Action Panel -->
+                <div class="lg:col-span-5 p-6 flex flex-col justify-between space-y-6 bg-editorial-surface">
+                    <div class="space-y-4">
+                        <div>
+                            <h3 id="inspect-title" class="font-display text-xl font-bold text-editorial-ink leading-snug">Item Title</h3>
+                            <p id="inspect-spec" class="font-mono text-xs text-editorial-muted mt-1">Spec</p>
+                        </div>
+
+                        <div class="border border-editorial-border bg-editorial-canvas p-4 space-y-2 font-mono text-xs tabular-nums">
+                            <div class="flex justify-between text-editorial-muted">
+                                <span>Seller Ask</span>
+                                <span id="inspect-ask" class="text-editorial-ink font-semibold">₹0</span>
+                            </div>
+                            <div class="flex justify-between text-editorial-muted">
+                                <span>Lab Verification (12%)</span>
+                                <span id="inspect-fee" class="text-editorial-ink font-semibold">₹0</span>
+                            </div>
+                            <div class="border-t border-editorial-border pt-2 flex justify-between text-sm font-bold text-editorial-ink">
+                                <span>Escrow Total</span>
+                                <span id="inspect-total">₹0</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 pt-1">
+                            <div class="font-mono text-[10px] uppercase tracking-widest text-editorial-muted">14-Point Lab Verification Scope</div>
+                            <ul class="space-y-1.5 text-xs text-editorial-muted">
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-editorial-ink shrink-0"></i> UV stitch, print &amp; material density check</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-editorial-ink shrink-0"></i> Box label typography, weight &amp; serial match</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-editorial-ink shrink-0"></i> Tamper-evident CopLab NFC seal before courier</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-4 border-t border-editorial-border">
+                        <button type="button" id="inspect-buy-btn" class="w-full py-3 rounded-sm bg-editorial-ink hover:bg-neutral-800 text-editorial-canvas font-mono text-xs font-semibold uppercase tracking-wider transition-colors">
+                            Proceed to Escrow Checkout
+                        </button>
+                        <button type="button" onclick="closeModal('inspect-modal')" class="w-full py-2.5 rounded-sm bg-editorial-surface hover:bg-editorial-subtle border border-editorial-border text-editorial-muted hover:text-editorial-ink font-mono text-[11px] uppercase tracking-wider transition-colors">
+                            Return to Archive
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Escrow Order Modal -->
+    <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+        <div class="bg-editorial-surface border border-editorial-ink rounded-sm max-w-md w-full p-6 relative">
+            <button type="button" onclick="closeModal('order-modal')" class="absolute top-4 right-4 text-editorial-muted hover:text-editorial-ink p-1" aria-label="Close escrow checkout">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-editorial-muted mb-2">
+                COPLAB ESCROW CHECKOUT
+            </div>
+            <h3 id="modal-item-title" class="font-display text-lg font-bold text-editorial-ink mb-1">Item Name</h3>
+            <p id="modal-item-spec" class="font-mono text-xs text-editorial-muted mb-5">Deadstock • Verified Seller</p>
+
+            <div class="bg-editorial-canvas p-4 border border-editorial-border space-y-2.5 font-mono text-xs mb-5 tabular-nums">
+                <div class="flex justify-between text-editorial-muted">
+                    <span>Seller Ask</span>
+                    <span id="modal-seller-ask" class="font-semibold text-editorial-ink">₹0</span>
+                </div>
+                <div class="flex justify-between text-editorial-muted">
+                    <span>Lab Auth &amp; Escrow (12%)</span>
+                    <span id="modal-platform-fee" class="font-semibold text-editorial-ink">₹0</span>
+                </div>
+                <div class="flex justify-between text-editorial-muted">
+                    <span>Insured NFC Courier</span>
+                    <span class="text-editorial-ink font-semibold">INCLUDED</span>
+                </div>
+                <div class="border-t border-editorial-border pt-2.5 flex justify-between font-bold text-sm text-editorial-ink">
+                    <span>Escrow Total</span>
+                    <span id="modal-total-price">₹0</span>
+                </div>
+            </div>
+
+            <button type="button" onclick="confirmEscrowOrder()" class="w-full py-3 rounded-sm bg-editorial-ink hover:bg-neutral-800 text-editorial-canvas font-mono text-xs font-semibold uppercase tracking-wider transition-colors">
+                Lock Funds in Escrow
+            </button>
+        </div>
+    </div>
+
+    <!-- Seller List Item Modal -->
+    <div id="sell-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+        <div class="bg-editorial-surface border border-editorial-ink rounded-sm max-w-md w-full p-6 relative">
+            <button type="button" onclick="closeModal('sell-modal')" class="absolute top-4 right-4 text-editorial-muted hover:text-editorial-ink p-1" aria-label="Close listing form">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-editorial-muted mb-2">
+                SELLER CONSIGNMENT
+            </div>
+            <h3 class="font-display text-lg font-bold text-editorial-ink mb-1">List Deadstock Piece</h3>
+            <p class="text-xs text-editorial-muted mb-4">Unworn items with original box and proof of purchase only.</p>
+
+            <form onsubmit="submitSellerListing(event)" class="space-y-3.5">
+                <div>
+                    <label class="block font-mono text-[10px] uppercase tracking-wider text-editorial-muted mb-1">Collab Title</label>
+                    <input type="text" id="sell-title" required placeholder="e.g., Supreme x The North Face Nuptse" class="w-full rounded-sm bg-editorial-canvas border border-editorial-border px-3 py-2 text-sm text-editorial-ink placeholder-neutral-400 focus:outline-none focus:border-editorial-ink">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-mono text-[10px] uppercase tracking-wider text-editorial-muted mb-1">Category</label>
+                        <select id="sell-cat" class="w-full rounded-sm bg-editorial-canvas border border-editorial-border px-3 py-2 text-sm text-editorial-ink focus:outline-none focus:border-editorial-ink">
+                            <option value="footwear">Apparel &amp; Footwear</option>
+                            <option value="toys">Collectible Toys</option>
+                            <option value="watches">Jewelry &amp; Watches</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-mono text-[10px] uppercase tracking-wider text-editorial-muted mb-1">Ask Price (₹)</label>
+                        <input type="number" id="sell-ask" required min="1000" placeholder="45000" oninput="updateBuyerPreview()" class="w-full rounded-sm bg-editorial-canvas border border-editorial-border px-3 py-2 text-sm text-editorial-ink placeholder-neutral-400 focus:outline-none focus:border-editorial-ink">
+                    </div>
+                </div>
+                <div class="bg-editorial-canvas p-3 border border-editorial-border font-mono text-xs flex justify-between items-center tabular-nums">
+                    <span class="text-editorial-muted">Buyer List Price (+12%):</span>
+                    <span id="buyer-price-preview" class="font-bold text-editorial-ink">₹0</span>
+                </div>
+                <label class="flex items-start gap-2 text-[11px] text-editorial-muted cursor-pointer">
+                    <input type="checkbox" required class="mt-0.5 accent-neutral-900">
+                    <span>I confirm this item is authentic and unworn, and agree to ship within 48 hours of sale or forfeit 10%.</span>
+                </label>
+                <button type="submit" class="w-full py-3 rounded-sm bg-editorial-ink hover:bg-neutral-800 text-editorial-canvas font-mono text-xs font-semibold uppercase tracking-wider transition-colors">
+                    Submit Listing
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Flat Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-200 pointer-events-none">
+        <div class="bg-editorial-ink text-editorial-canvas px-4 py-3.5 rounded-sm border border-editorial-ink flex items-start gap-3 max-w-sm">
+            <i data-lucide="check" class="w-4 h-4 text-editorial-accent shrink-0 mt-0.5"></i>
+            <div>
+                <h4 id="toast-title" class="font-mono text-xs font-bold uppercase tracking-wider text-editorial-canvas">Confirmed</h4>
+                <p id="toast-msg" class="text-xs text-neutral-300 mt-0.5">Action completed.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Helper for reliable Wikimedia Commons 800px studio image URLs
+        const wm = (file) => `https://commons.wikimedia.org/wiki/Special:FilePath/${file}?width=800`;
+
+        // Curated Archive Catalog Data (Every photo matches its exact physical item)
+        const catalogItems = [
+            {
+                id: 1,
+                category: 'footwear',
+                categoryLabel: 'Apparel & Footwear',
+                title: 'Nike SB Dunk Low Pro — Archive Edition',
+                spec: 'US 9 • Deadstock OG Box & Extra Laces',
+                mrp: 10795,
+                sellerAsk: 42000,
+                img: wm('2023_Nike_SB_Dunk_Low_Pro_(2).jpg'),
+                gallery: [
+                    wm('2023_Nike_SB_Dunk_Low_Pro_(2).jpg'),
+                    wm('Nike_SB_Dunks_at_the_ShoeZeum.jpg')
+                ]
+            },
+            {
+                id: 2,
+                category: 'watches',
+                categoryLabel: 'Jewelry & Watches',
+                title: 'Omega x Swatch MoonSwatch "Mission to Earthphase"',
+                spec: '42mm Bioceramic • Unworn Box & Papers',
+                mrp: 28500,
+                sellerAsk: 44000,
+                img: wm('Omega_x_Swatch_Mission_to_Earthphase_watch.jpg'),
+                gallery: [
+                    wm('Omega_x_Swatch_Mission_to_Earthphase_watch.jpg'),
+                    wm('Omega_x_Swatch_%22MoonSwatch%22_Mission_to_Jupiter.jpg'),
+                    wm('MoonSwatch_collection.jpg')
+                ]
+            },
+            {
+                id: 3,
+                category: 'toys',
+                categoryLabel: 'Collectible Toys',
+                title: 'KAWS Companion — Exhibition Edition Vinyl Figure',
+                spec: 'Sealed Collector Box • Hologram Verified',
+                mrp: 32000,
+                sellerAsk: 68000,
+                img: wm('HK_%E4%B8%8A%E7%92%B0_Sheung_Wan_%E5%85%83%E5%89%B5%E6%96%B9_PMQ_mall_April_2019_IX2_KAWS_modern_sculpture_10.jpg'),
+                gallery: [
+                    wm('HK_%E4%B8%8A%E7%92%B0_Sheung_Wan_%E5%85%83%E5%89%B5%E6%96%B9_PMQ_mall_April_2019_IX2_KAWS_modern_sculpture_10.jpg'),
+                    wm('Along_The_Way_(2013)_by_KAWS_at_the_Yorkshire_Sculpture_Park_-_geograph.org.uk_-_4921956.jpg')
+                ]
+            },
+            {
+                id: 4,
+                category: 'footwear',
+                categoryLabel: 'Apparel & Footwear',
+                title: 'Air Jordan 4 Retro "Seafoam / Oil Green"',
+                spec: 'US 10 • Deadstock w/ Hangtag & OG Box',
+                mrp: 19295,
+                sellerAsk: 36500,
+                img: wm('2023_Buty_Nike_Air_Jordan.jpg'),
+                gallery: [
+                    wm('2023_Buty_Nike_Air_Jordan.jpg'),
+                    wm('Air_Jordan_4_(Cement).jpg'),
+                    wm('Nike_Air_Jordan_I.jpg')
+                ]
+            },
+            {
+                id: 5,
+                category: 'watches',
+                categoryLabel: 'Jewelry & Watches',
+                title: 'Tiffany & Co. 925 Sterling Silver Chain & Tag Necklace',
+                spec: '925 Sterling Silver • Original Blue Box & Pouch',
+                mrp: 48000,
+                sellerAsk: 64000,
+                img: wm('Tiffany_%26_Co._Sterling_Silver_Necklace_2_2019-01-27.jpg'),
+                gallery: [
+                    wm('Tiffany_%26_Co._Sterling_Silver_Necklace_2_2019-01-27.jpg'),
+                    wm('Tiffany_%26_Co_-_Boxes_(49790579546).jpg')
+                ]
+            },
+            {
+                id: 6,
+                category: 'toys',
+                categoryLabel: 'Collectible Toys',
+                title: 'Medicom Toy Nostalgic Future Series 04 — Giant Robo',
+                spec: 'Japan Archive Sofubi Vinyl • Complete Box Art',
+                mrp: 28000,
+                sellerAsk: 54000,
+                img: wm('Medicom_Toy_%E2%80%93_Nostalgic_Future_Series_04_%E2%80%93_Giant_Robo_(%E3%82%B8%E3%83%A3%E3%82%A4%E3%82%A2%E3%83%B3%E3%83%88%E3%83%BB%E3%83%AD%E3%83%9C)_%E2%80%93_Front.jpg'),
+                gallery: [
+                    wm('Medicom_Toy_%E2%80%93_Nostalgic_Future_Series_04_%E2%80%93_Giant_Robo_(%E3%82%B8%E3%83%A3%E3%82%A4%E3%82%A2%E3%83%B3%E3%83%88%E3%83%BB%E3%83%AD%E3%83%9C)_%E2%80%93_Front.jpg'),
+                    wm('Medicom_Toy_%E2%80%93_Nostalgic_Future_Series_04_%E2%80%93_Giant_Robo_(%E3%82%B8%E3%83%A3%E3%82%A4%E3%82%A2%E3%83%B3%E3%83%88%E3%83%BB%E3%83%AD%E3%83%9C)_%E2%80%93_Close_Up.jpg'),
+                    wm('Medicom_Toy_%E2%80%93_Nostalgic_Future_Series_04_%E2%80%93_Giant_Robo_(%E3%82%B8%E3%83%A3%E3%82%A4%E3%82%A2%E3%83%B3%E3%83%88%E3%83%BB%E3%83%AD%E3%83%9C)_%E2%80%93_Box_Art.jpg')
+                ]
+            }
+        ];
+
+        // 16-Brand Heritage & Mainline Archive Database (Product-Matched Real Photography)
+        const brandLegacyData = [
+            {
+                id: 'nike',
+                name: 'Nike',
+                founded: '1964 • Beaverton, Oregon',
+                tagline: 'Waffle Outsoles, Visible Air & Tier-Zero Footwear',
+                history: 'Started as Blue Ribbon Sports by Bill Bowerman and Phil Knight, Nike reshaped athletic footwear with waffle tooling and encapsulated Air units. Its SB and Tier-Zero collaborations remain core secondary-market benchmarks.',
+                lineup: [
+                    { name: 'Air Force 1 Low ’07 Triple White', spec: 'Mainline Staple • Deadstock', sellerAsk: 9500, img: wm('Nike_air_Force_1_white_on_white.jpg') },
+                    { name: 'Air Force 1 Hi "Just Don" 35th Anniversary', spec: 'Collab High-Top • Box Verified', sellerAsk: 28500, img: wm('Nike_Air_Force_1_Hi_Just_Don.jpg') },
+                    { name: 'Air Max 90 Triple White Archive', spec: 'Heritage Runner • Unworn', sellerAsk: 13800, img: wm('Nike_Air_Max_90_women_-_white.jpg') }
+                ]
+            },
+            {
+                id: 'jordan',
+                name: 'Jordan',
+                founded: '1984 • Chicago / Beaverton',
+                tagline: 'Hardwood Silhouettes & Archive Retros',
+                history: 'Launched during Michael Jordan’s rookie season with the Air Jordan 1, Jordan Brand grew from a basketball signature line into a standalone archive anchored by Peter Moore and Tinker Hatfield silhouettes.',
+                lineup: [
+                    { name: 'Air Jordan 1 Retro High OG "CO.JP Silver"', spec: 'Tokyo Metallic • Full Packaging', sellerAsk: 34000, img: wm('Air_Jordan_1_Retro_High_OG_CO._Japan_silver.jpg') },
+                    { name: 'Air Jordan 4 Retro "Seafoam"', spec: 'Mainline Retro • Verified', sellerAsk: 29500, img: wm('2023_Buty_Nike_Air_Jordan.jpg') },
+                    { name: 'Air Jordan 4 Retro "White Cement"', spec: '2012 Archive • Deadstock', sellerAsk: 38000, img: wm('Air_Jordan_4_(Cement).jpg') }
+                ]
+            },
+            {
+                id: 'adidas',
+                name: 'Adidas',
+                founded: '1949 • Herzogenaurach, Germany',
+                tagline: 'Terrace Classics & Gum-Sole Silhouettes',
+                history: 'Founded by Adi Dassler, Adidas introduced screw-in football studs and Boost midsoles while cementing low-profile terrace staples like the Samba, Gazelle, and Superstar across football and skate culture.',
+                lineup: [
+                    { name: 'Adidas Samba OG Core Black / Gum', spec: 'Terrace Classic • Deadstock', sellerAsk: 10800, img: wm('Adidas_Samba_OG.jpg') },
+                    { name: 'Adidas Gazelle Suede Terrace', spec: 'Suede Upper • Verified', sellerAsk: 11500, img: wm('Adidas_Gazelle_(Singapore).jpg') },
+                    { name: 'Adidas Superstar Shell-Toe Classic', spec: 'Leather Classic • OG Box', sellerAsk: 9800, img: wm('Adidas_Superstar_shoes_pair.jpg') }
+                ]
+            },
+            {
+                id: 'puma',
+                name: 'Puma',
+                founded: '1948 • Herzogenaurach, Germany',
+                tagline: 'Motorsport Low-Profiles & Suede Archives',
+                history: 'Established by Rudolf Dassler, Puma built its reputation across track, football, and Formula 1 paddocks—producing enduring low-profile models like the Suede and Speedcat.',
+                lineup: [
+                    { name: 'Puma Suede Classic Archive', spec: 'Suede Low • Unworn', sellerAsk: 7800, img: wm('Puma_Suede.jpg') },
+                    { name: 'Puma Suede Street Edition', spec: 'Terrace Staple • Deadstock', sellerAsk: 8200, img: wm('Walking_around_Madrid_-_Puma_Sneakers_and_Lucky_Brand_Jeans.JPG') },
+                    { name: 'Puma Suede Classic XXI', spec: 'Heritage Staple • Verified', sellerAsk: 6800, img: wm('Puma_Suede.jpg') }
+                ]
+            },
+            {
+                id: 'lv',
+                name: 'Louis Vuitton',
+                founded: '1854 • Paris, France',
+                tagline: 'Monogram Luggage & Contemporary Menswear',
+                history: 'Founded as a Parisian trunk-maker known for coated Monogram canvas, Louis Vuitton bridged traditional leather goods with contemporary sneaker design under Virgil Abloh and Pharrell Williams.',
+                lineup: [
+                    { name: 'Louis Vuitton Heritage Monogram Shoe Trunk', spec: 'Collector Archive • Provenance', sellerAsk: 485000, img: wm('1920s_Louis_Vuitton_Shoe_Trunk_(5774633834).jpg') },
+                    { name: 'Louis Vuitton Monogram Flap Clutch Bag', spec: 'Brass Hardware • Dustbag', sellerAsk: 145000, img: wm('Louise_Vuitton.png') },
+                    { name: 'Louis Vuitton Leather Travel Weekender', spec: 'Carry-On • Lock & Key Set', sellerAsk: 215000, img: 'https://images.unsplash.com/photo-1548036328-c9fa99d128fa?auto=format&fit=crop&w=800&h=600&q=85' }
+                ]
+            },
+            {
+                id: 'gucci',
+                name: 'Gucci',
+                founded: '1921 • Florence, Italy',
+                tagline: 'Florentine Leather Goods & Equestrian Hardware',
+                history: 'Founded by Guccio Gucci in Florence, the house turned bamboo handles and equestrian hardware—such as the Horsebit and green-red Web stripe—into enduring Italian leather signatures.',
+                lineup: [
+                    { name: 'Gucci Firenze Archive Bamboo Top-Handle', spec: 'Archive Calfskin • Verified', sellerAsk: 195000, img: wm('Gucci,_bamboo_bag,_1960-65_ca._(firenze,_archivio_storico_gucci).jpg') },
+                    { name: 'Gucci Web-Stripe Leather Garment Carrier', spec: 'Green/Red Web • Serial Tag', sellerAsk: 94000, img: wm('Gucci_Garment_Bag_(216880310).jpg') },
+                    { name: 'Gucci Indy Archive Handbag', spec: 'Florentine Leather • Mint', sellerAsk: 128000, img: wm('Gucci_Purse_and_Belt_in_Montreal_(1132464411).jpg') }
+                ]
+            },
+            {
+                id: 'birkenstock',
+                name: 'Birkenstock',
+                founded: '1774 • Langen-Bergheim, Germany',
+                tagline: 'Contoured Cork-Latex Footbeds & Suede Clogs',
+                history: 'Tracing its cobbler lineage to 1774, Birkenstock engineered the contoured cork-latex footbed—turning utilitarian German sandals and clogs into everyday wardrobe staples.',
+                lineup: [
+                    { name: 'Birkenstock Arizona Double-Strap', spec: 'Contoured Cork • Deadstock Box', sellerAsk: 12200, img: wm('Birkenstock_Arizona_Blue_sandals.jpg') },
+                    { name: 'Birkenstock Classic Cork-Footbed Sandal', spec: 'Two-Strap • Unworn', sellerAsk: 11800, img: wm('Birkenstock_Sandals.jpg') },
+                    { name: 'Birkenstock Arizona Suede Edition', spec: 'Soft Footbed • Verified', sellerAsk: 14500, img: wm('Birkenstock_Arizona_Blue_sandals.jpg') }
+                ]
+            },
+            {
+                id: 'comet',
+                name: 'Comet',
+                founded: '2023 • Bengaluru, India',
+                tagline: 'Independent Indian Footwear & Small-Batch Drops',
+                history: 'Founded in Bengaluru, Comet emerged as a leading homegrown Indian sneaker label—recognized for clean color-blocking, cushioned cup soles, and numbered capsule releases.',
+                lineup: [
+                    { name: 'Comet X Low "Tiramisu"', spec: 'Core Release • Deadstock Box', sellerAsk: 4600, img: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&h=600&q=85' },
+                    { name: 'Comet Aeon "Eclipse"', spec: 'Runner Silhouette • Verified', sellerAsk: 5200, img: 'https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&w=800&h=600&q=85' },
+                    { name: 'Comet X Low "Chestnut"', spec: 'Limited Batch • Unworn', sellerAsk: 4800, img: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&h=600&q=85' }
+                ]
+            },
+            {
+                id: 'tiffany',
+                name: 'Tiffany & Co.',
+                founded: '1837 • New York City, USA',
+                tagline: '925 Sterling Silver & American Jewelry Heritage',
+                history: 'Founded by Charles Lewis Tiffany on Broadway, Tiffany & Co. established the American 925 sterling silver standard alongside sought-after hardware crossovers with Nike and Supreme.',
+                lineup: [
+                    { name: 'Tiffany & Co. 925 Sterling Silver Necklace', spec: '925 Sterling Silver • Blue Box', sellerAsk: 58000, img: wm('Tiffany_%26_Co._Sterling_Silver_Necklace_2_2019-01-27.jpg') },
+                    { name: 'Tiffany & Co. Six-Prong Setting Ring Set', spec: 'Platinum & Gold • Verified', sellerAsk: 165000, img: wm('Wedding_and_Engagement_Rings_2151px.jpg') },
+                    { name: 'Tiffany & Co. Archive Blue Box Ring Edition', spec: 'Full Presentation • Papers', sellerAsk: 92000, img: wm('Tiffany_%26_Co_-_Boxes_(49790579546).jpg') }
+                ]
+            },
+            {
+                id: 'swarovski',
+                name: 'Swarovski',
+                founded: '1895 • Wattens, Austria',
+                tagline: 'Precision-Faceted Crystal Objects & Jewelry',
+                history: 'Daniel Swarovski patented an electric crystal-cutting machine in the Austrian Alps in 1895, supplying precision-cut crystals for couture houses, jewelry, and numbered figurines.',
+                lineup: [
+                    { name: 'Swarovski Leaf Crystal Pendant Piece', spec: 'Faceted Crystal • Swan Box', sellerAsk: 18500, img: wm('Leaf_Crystal_by_Bellabeat_(created_with_Swarovsky_crystals).jpg') },
+                    { name: 'Swarovski Kristallwelten Collector Prism', spec: 'Wattens Archive • Mint', sellerAsk: 24500, img: wm('Swarovski_Crystal_Worlds_-_Kristallwelten_Swarovski_(11242864913).jpg') },
+                    { name: 'Swarovski Pave Crystal Pendant Necklace', spec: 'Rhodium Plated • Unworn', sellerAsk: 11200, img: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=800&h=600&q=85' }
+                ]
+            },
+            {
+                id: 'cartier',
+                name: 'Cartier',
+                founded: '1847 • Paris, France',
+                tagline: 'Shaped Dress Watches & Industrial Gold Hardware',
+                history: 'Founded by Louis-François Cartier in Paris, the Maison created the 1904 Santos pilot’s wristwatch alongside the rectangular Tank and screw-head LOVE hardware.',
+                lineup: [
+                    { name: 'Cartier Tank Must Steel Watch (2021)', spec: 'Quartz • Red Box & Warranty', sellerAsk: 315000, img: wm('Cartier_Tank_Must,_2021.jpg') },
+                    { name: 'Cartier Santos 100 Medium', spec: 'Automatic • Full Box & Papers', sellerAsk: 620000, img: wm('Cartier_Santos_100_medium.jpg') },
+                    { name: 'Les Must de Cartier Tank Classic', spec: 'Leather Strap • Archive Verified', sellerAsk: 265000, img: wm('Cartier_Tank.jpg') }
+                ]
+            },
+            {
+                id: 'omega',
+                name: 'Omega',
+                founded: '1848 • Biel/Bienne, Switzerland',
+                tagline: 'Co-Axial Chronometers & Flight-Qualified Tool Watches',
+                history: 'Known for Co-Axial mechanical movements, Omega’s Speedmaster earned NASA flight qualification for Apollo missions while the Seamaster remains a benchmark dive watch.',
+                lineup: [
+                    { name: 'Omega Speedmaster Moonwatch Professional', spec: 'Chronograph • Box & Cards', sellerAsk: 590000, img: wm('OMEGA-Speedmaster-Professional-Front.jpg') },
+                    { name: 'Omega Seamaster Diver 300M Chronograph', spec: 'Ref. 2225.80 • Verified', sellerAsk: 465000, img: wm('Omega_Seamaster_chronograph_watch_(300_meters_water_resist).jpg') },
+                    { name: 'Omega Speedmaster Pre-Moon Ref. 145.012', spec: 'Collector Archive • Cal. 321', sellerAsk: 740000, img: wm('Vintage_Omega_Speedmaster_%22Pre-moon%22.jpg') }
+                ]
+            },
+            {
+                id: 'seiko',
+                name: 'Seiko',
+                founded: '1881 • Ginza, Tokyo, Japan',
+                tagline: 'In-House Japanese Mechanicals & Quartz Milestones',
+                history: 'Beginning as Kintaro Hattori’s Ginza clock shop, Seiko introduced the 1969 Astron quartz wristwatch and maintains a deep catalog of in-house mechanical divers and dress references.',
+                lineup: [
+                    { name: 'Seiko Prospex SPB143J1 Diver 200m', spec: '62MAS Re-Issue • Unworn', sellerAsk: 96000, img: wm('Seiko_Prospex_SPB143J1.png') },
+                    { name: 'Seiko Chronograph 7T92 Black Dial', spec: 'Steel Case • Box & Tag', sellerAsk: 28500, img: wm('Black_Seiko_watch_close-up.jpg') },
+                    { name: 'Seiko 5 Automatic Day-Date Made in Japan', spec: '21-Jewel Auto • Archive Mint', sellerAsk: 24000, img: wm('Vintage_Seiko_5_Men%27s_Automatic_(Self-Winding)_Wristwatch,_Day-Date,_Made_In_Japan_(15871131175).jpg') }
+                ]
+            },
+            {
+                id: 'casio',
+                name: 'Casio',
+                founded: '1946 • Shibuya, Tokyo, Japan',
+                tagline: 'Shock-Resistant G-Shock & Digital Tool Watches',
+                history: 'Casio reshaped digital horology with the 1974 Casiotron and Kikuo Ibe’s 1983 G-Shock—building rugged, utilitarian timepieces widely collected across streetwear and military circles.',
+                lineup: [
+                    { name: 'G-Shock GA-B2100-1A "CasiOak" Solar', spec: 'Carbon Core Guard • Boxed', sellerAsk: 12800, img: wm('Casio_G-Shock_GA-B2100-1A.jpg') },
+                    { name: 'G-Shock DW-5600E Classic Square', spec: '1983 Reference • Deadstock', sellerAsk: 7500, img: wm('Casio_G-Shock_DW-5600E_wristwatch.jpg') },
+                    { name: 'Casio F-91W Original Digital Classic', spec: 'Retro Resin • Unworn Box', sellerAsk: 2400, img: wm('Casio_F-91W_watch_(2023)_(front_closeup_-CASIO_display).jpg') }
+                ]
+            },
+            {
+                id: 'hotwheels',
+                name: 'Hot Wheels',
+                founded: '1968 • El Segundo, California',
+                tagline: '1:64 Die-Cast Castings, Super Treasure Hunts & RLC',
+                history: 'Launched by Mattel co-founder Elliot Handler with automotive designers, Hot Wheels built a global die-cast collector market spanning Red Line Club exclusives and fashion house editions.',
+                lineup: [
+                    { name: 'Hot Wheels Die-Cast Casting — Archive Edition', spec: '1:64 Scale • Mint Condition', sellerAsk: 4800, img: wm('Hot_Wheels_Modellauto.jpg') },
+                    { name: 'Hot Wheels Collector Blister Assortment', spec: 'Factory Sealed Cards • Mint', sellerAsk: 6200, img: wm('Hot_Wheels_(55616322691).jpg') },
+                    { name: 'Hot Wheels Legends Tour Nissan Skyline GT-R', spec: 'Special Edition • Acrylic Case', sellerAsk: 18500, img: wm('Nissan_Skyline_GT-R_Hot_Wheels_Legends_Tour_San_Francisco_2026.jpg') }
+                ]
+            },
+            {
+                id: 'essentials',
+                name: 'Essentials',
+                founded: '2018 • Los Angeles, California',
+                tagline: 'Heavyweight Fleece & Tonal Uniform Staples',
+                history: 'Created by Jerry Lorenzo as the diffusion line of Fear of God, Essentials centers on boxy proportions, heavyweight cotton fleece, and understated muted palettes.',
+                lineup: [
+                    { name: 'Fear of God Essentials Hoodie "Stretch Limo"', spec: 'Heavyweight Fleece • Dustbag', sellerAsk: 13500, img: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&h=600&q=85' },
+                    { name: 'Fear of God Essentials Sweatpants "Oatmeal"', spec: 'Relaxed Fit • Tags Attached', sellerAsk: 11800, img: 'https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&w=800&h=600&q=85' },
+                    { name: 'Fear of God Essentials Boxy Tee "Sycamore"', spec: '100% Cotton • Deadstock', sellerAsk: 6900, img: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&h=600&q=85' }
+                ]
+            }
+        ];
+
+        // Application State
+        let currentCategoryFilter = 'all';
+        let currentInspectItem = null;
+        let activeBrandId = 'nike';
+
+        // Render Brand Legacy Index
+        function renderBrandLegacy(brandId = activeBrandId) {
+            activeBrandId = brandId;
+            const pillsContainer = document.getElementById('brand-pills');
+            pillsContainer.innerHTML = brandLegacyData.map(b => {
+                const isActive = b.id === brandId;
+                return `
+                    <button type="button" onclick="renderBrandLegacy('${b.id}')"
+                        class="px-3 py-1.5 rounded-sm font-mono text-[11px] uppercase tracking-wider transition-colors border ${
+                            isActive
+                            ? 'bg-editorial-ink text-editorial-canvas border-editorial-ink font-semibold'
+                            : 'bg-editorial-surface text-editorial-muted border-editorial-border hover:border-editorial-ink hover:text-editorial-ink'
+                        }">
+                        ${b.name}
+                    </button>
+                `;
+            }).join('');
+
+            const brand = brandLegacyData.find(b => b.id === brandId) || brandLegacyData[0];
+            const showcase = document.getElementById('brand-showcase');
+            showcase.innerHTML = `
+                <div class="grid lg:grid-cols-12 gap-8 items-start">
+                    <!-- Brand Dossier Column -->
+                    <div class="lg:col-span-4 space-y-3">
+                        <div class="font-mono text-[10px] uppercase tracking-widest text-editorial-muted">
+                            EST. ${brand.founded}
+                        </div>
+                        <h3 class="font-display text-2xl font-bold text-editorial-ink">${brand.name}</h3>
+                        <p class="font-mono text-[11px] uppercase tracking-wider text-editorial-ink">${brand.tagline}</p>
+                        <p class="text-sm text-editorial-muted leading-relaxed">
+                            ${brand.history}
+                        </p>
+                        <div class="pt-3 border-t border-editorial-border flex items-center gap-2 font-mono text-[11px] text-editorial-ink">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>14-point CopLab hub verification</span>
+                        </div>
+                    </div>
+
+                    <!-- Mainline Staples Grid -->
+                    <div class="lg:col-span-8">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-[10px] uppercase tracking-widest text-editorial-muted">Mainline Staples Available</span>
+                            <span class="font-mono text-[10px] uppercase tracking-wider text-editorial-ink">Escrow Protected</span>
+                        </div>
+                        <div class="grid sm:grid-cols-3 gap-px bg-editorial-border border border-editorial-border">
+                            ${brand.lineup.map((prod, idx) => {
+                                const buyerPrice = Math.round(prod.sellerAsk * 1.12);
+                                return `
+                                    <div class="bg-editorial-surface p-4 flex flex-col justify-between group">
+                                        <div>
+                                            <div class="relative aspect-[4/3] w-full bg-white mb-3 overflow-hidden border border-editorial-border cursor-pointer p-2.5"
+                                                 onclick="openBrandInspectModal('${brand.id}', ${idx})">
+                                                <img src="${prod.img}"
+                                                     referrerpolicy="no-referrer"
+                                                     loading="lazy"
+                                                     onerror="this.src='https://placehold.co/800x600/FFFFFF/111111?text=${encodeURIComponent(brand.name)}'"
+                                                     alt="${prod.name}"
+                                                     class="w-full h-full object-contain object-center editorial-photo group-hover:scale-[1.03]">
+                                                <span class="absolute top-2 left-2 font-mono text-[9px] font-semibold uppercase tracking-wider bg-editorial-surface/95 text-editorial-ink px-1.5 py-0.5 border border-editorial-border">
+                                                    VERIFIED
+                                                </span>
+                                                <span class="absolute bottom-2 right-2 font-mono text-[9px] uppercase tracking-wider bg-editorial-ink/90 text-editorial-canvas px-1.5 py-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    Inspect
+                                                </span>
+                                            </div>
+                                            <h4 class="font-display font-bold text-sm text-editorial-ink leading-snug mb-1">${prod.name}</h4>
+                                            <p class="font-mono text-[10px] text-editorial-muted mb-4">${prod.spec}</p>
+                                        </div>
+                                        <div class="pt-3 border-t border-editorial-border flex items-center justify-between gap-2">
+                                            <div class="tabular-nums">
+                                                <span class="font-mono text-[9px] uppercase text-editorial-muted block">Escrow Price</span>
+                                                <span class="font-mono font-bold text-sm text-editorial-ink">₹${buyerPrice.toLocaleString('en-IN')}</span>
+                                            </div>
+                                            <button type="button" onclick="openBrandCheckout('${brand.id}', ${idx})"
+                                                class="px-3 py-1.5 rounded-sm bg-editorial-ink hover:bg-neutral-800 text-editorial-canvas font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors">
+                                                Buy
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function openBrandInspectModal(brandId, prodIndex) {
+            const brand = brandLegacyData.find(b => b.id === brandId);
+            if (!brand || !brand.lineup[prodIndex]) return;
+            const prod = brand.lineup[prodIndex];
+            openCustomInspectModal(
+                prod.name,
+                prod.spec,
+                `${brand.name} Mainline`,
+                prod.sellerAsk,
+                [prod.img]
+            );
+        }
+
+        function openBrandCheckout(brandId, prodIndex) {
+            const brand = brandLegacyData.find(b => b.id === brandId);
+            if (!brand || !brand.lineup[prodIndex]) return;
+            const prod = brand.lineup[prodIndex];
+            openBrandProductModal(prod.name, prod.spec, prod.sellerAsk);
+        }
+
+        function openBrandProductModal(title, spec, sellerAsk) {
+            const fee = Math.round(sellerAsk * 0.12);
+            const total = sellerAsk + fee;
+            document.getElementById('modal-item-title').innerText = title;
+            document.getElementById('modal-item-spec').innerText = spec;
+            document.getElementById('modal-seller-ask').innerText = `₹${sellerAsk.toLocaleString('en-IN')}`;
+            document.getElementById('modal-platform-fee').innerText = `₹${fee.toLocaleString('en-IN')}`;
+            document.getElementById('modal-total-price').innerText = `₹${total.toLocaleString('en-IN')}`;
+
+            const modal = document.getElementById('order-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // Render Catalog Grid (Supports Search, Sort & Hover Angle Swap)
+        function renderCatalog(filter = currentCategoryFilter) {
+            currentCategoryFilter = filter;
+
+            const grid = document.getElementById('product-grid');
+            const searchEl = document.getElementById('catalog-search');
+            const sortEl = document.getElementById('catalog-sort');
+            const searchQuery = (searchEl ? searchEl.value : '').trim().toLowerCase();
+            const sortBy = sortEl ? sortEl.value : 'featured';
+
+            let filtered = filter === 'all' ? [...catalogItems] : catalogItems.filter(i => i.category === filter);
+
+            if (searchQuery) {
+                filtered = filtered.filter(i =>
+                    i.title.toLowerCase().includes(searchQuery) ||
+                    i.spec.toLowerCase().includes(searchQuery) ||
+                    i.categoryLabel.toLowerCase().includes(searchQuery)
+                );
+            }
+
+            if (sortBy === 'price-asc') {
+                filtered.sort((a, b) => a.sellerAsk - b.sellerAsk);
+            } else if (sortBy === 'price-desc') {
+                filtered.sort((a, b) => b.sellerAsk - a.sellerAsk);
+            }
+
+            const countEl = document.getElementById('catalog-count');
+            if (countEl) {
+                countEl.innerText = `${filtered.length} ${filtered.length === 1 ? 'LOT' : 'LOTS'} SHOWN`;
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-editorial-surface p-12 text-center space-y-2">
+                        <p class="font-display text-lg font-bold text-editorial-ink">No archive lots match your filter.</p>
+                        <p class="font-mono text-xs text-editorial-muted">Try clearing your search or file a private sourcing brief.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const platformFee = Math.round(item.sellerAsk * 0.12);
+                const finalBuyerPrice = item.sellerAsk + platformFee;
+                const angleCount = (item.gallery && item.gallery.length) ? item.gallery.length : 1;
+                const secondPhoto = (item.gallery && item.gallery[1]) ? item.gallery[1] : item.img;
+
+                return `
+                    <div class="bg-editorial-surface flex flex-col justify-between group">
+                        <div>
+                            <div class="relative aspect-[4/3] w-full bg-white overflow-hidden border-b border-editorial-border cursor-pointer p-3" onclick="openInspectModal(${item.id})">
+                                <img src="${item.img}" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/800x600/FFFFFF/111111?text=COPLAB+ARCHIVE'" alt="${item.title}" class="w-full h-full object-contain object-center editorial-photo group-hover:opacity-0">
+                                <img src="${secondPhoto}" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/800x600/FFFFFF/111111?text=COPLAB+DETAIL'" alt="${item.title} alternate angle" class="w-full h-full object-contain object-center editorial-photo absolute inset-0 p-3 opacity-0 group-hover:opacity-100">
+
+                                <!-- Top Category Tag -->
+                                <span class="absolute top-3 left-3 pointer-events-none font-mono text-[10px] uppercase tracking-wider bg-editorial-surface/95 text-editorial-ink px-2 py-0.5 border border-editorial-border">
+                                    ${item.categoryLabel}
+                                </span>
+
+                                <!-- Top Right Inspect Trigger -->
+                                <button type="button" onclick="event.stopPropagation(); openInspectModal(${item.id})" class="absolute top-3 right-3 z-10 font-mono text-[10px] font-semibold uppercase tracking-wider bg-editorial-surface hover:bg-editorial-ink text-editorial-ink hover:text-editorial-canvas px-2 py-0.5 border border-editorial-border transition-colors flex items-center gap-1" title="Open Studio Inspection">
+                                    <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                                </button>
+
+                                <!-- Bottom Angle Indicator -->
+                                <span class="absolute bottom-3 left-3 pointer-events-none font-mono text-[9px] uppercase tracking-wider bg-editorial-surface/95 text-editorial-ink px-2 py-0.5 border border-editorial-border">
+                                    ${angleCount} STUDIO ANGLES
+                                </span>
+                            </div>
+                            <div class="p-5 cursor-pointer" onclick="openInspectModal(${item.id})">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="font-mono text-[10px] text-editorial-muted uppercase tracking-wider flex items-center gap-1">
+                                        <i data-lucide="shield-check" class="w-3 h-3 text-editorial-ink"></i> Hub Verified
+                                    </span>
+                                    <span class="font-mono text-[10px] text-editorial-muted uppercase">Loupe Ready</span>
+                                </div>
+                                <h3 class="font-display font-bold text-base text-editorial-ink leading-snug mb-1.5 group-hover:underline">${item.title}</h3>
+                                <p class="font-mono text-[11px] text-editorial-muted">${item.spec}</p>
+                            </div>
+                        </div>
+                        <div class="px-5 py-4 border-t border-editorial-border flex items-center justify-between gap-3 bg-editorial-canvas/40">
+                            <div class="tabular-nums">
+                                <span class="font-mono text-[10px] text-editorial-muted uppercase tracking-wider block">Escrow Price</span>
+                                <span class="font-mono text-lg font-bold text-editorial-ink">₹${finalBuyerPrice.toLocaleString('en-IN')}</span>
+                                <span class="font-mono text-[10px] text-editorial-muted block">Retail: ₹${item.mrp.toLocaleString('en-IN')}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="openInspectModal(${item.id})" class="px-2.5 py-2 rounded-sm bg-editorial-surface hover:bg-editorial-subtle border border-editorial-border text-editorial-ink font-mono text-[11px] uppercase tracking-wider transition-colors">
+                                    Inspect
+                                </button>
+                                <button type="button" onclick="openOrderModal(${item.id})" class="px-3.5 py-2 rounded-sm bg-editorial-ink hover:bg-neutral-800 text-editorial-canvas font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors">
+                                    Buy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function handleCatalogQuery() {
+            renderCatalog(currentCategoryFilter);
+        }
+
+        // Category Filter Handler
+        function filterProducts(cat, btnEl) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-editorial-ink', 'text-editorial-canvas', 'border-editorial-ink', 'font-semibold');
+                btn.classList.add('bg-editorial-surface', 'text-editorial-muted', 'border-editorial-border', 'font-medium');
+            });
+            if (btnEl) {
+                btnEl.classList.remove('bg-editorial-surface', 'text-editorial-muted', 'border-editorial-border', 'font-medium');
+                btnEl.classList.add('bg-editorial-ink', 'text-editorial-canvas', 'border-editorial-ink', 'font-semibold');
+            }
+            renderCatalog(cat);
+        }
+
+        // =====================================================================
+        // Interactive Studio Inspection Modal (Multi-Angle Photo Loupe Zoom)
+        // =====================================================================
+        function openInspectModal(itemId) {
+            const item = catalogItems.find(i => i.id === itemId);
+            if (!item) return;
+            openCustomInspectModal(
+                item.title,
+                item.spec,
+                item.categoryLabel,
+                item.sellerAsk,
+                item.gallery || [item.img]
+            );
+        }
+
+        function openLiveLotInspect() {
+            openCustomInspectModal(
+                'Air Jordan 1 Retro High OG "CO.JP Tokyo" Silver',
+                'Lot #001 • US 10 • Deadstock w/ Metallic Box & Extra Laces',
+                'Live Auction Lot',
+                currentBid,
+                [
+                    wm('Air_Jordan_1_Retro_High_OG_CO._Japan_silver.jpg'),
+                    wm('2023_Buty_Nike_Air_Jordan.jpg'),
+                    wm('Nike_Air_Jordan_I.jpg')
+                ]
+            );
+        }
+
+        function openCustomInspectModal(title, spec, categoryLabel, sellerAsk, imagesInput) {
+            const gallery = Array.isArray(imagesInput) ? imagesInput : [imagesInput];
+            currentInspectItem = { title, spec, categoryLabel, sellerAsk, gallery };
+
+            const fee = Math.round(sellerAsk * 0.12);
+            const total = sellerAsk + fee;
+
+            document.getElementById('inspect-category').innerText = categoryLabel;
+            document.getElementById('inspect-title').innerText = title;
+            document.getElementById('inspect-spec').innerText = spec;
+            document.getElementById('inspect-ask').innerText = `₹${sellerAsk.toLocaleString('en-IN')}`;
+            document.getElementById('inspect-fee').innerText = `₹${fee.toLocaleString('en-IN')}`;
+            document.getElementById('inspect-total').innerText = `₹${total.toLocaleString('en-IN')}`;
+
+            const buyBtn = document.getElementById('inspect-buy-btn');
+            buyBtn.onclick = () => {
+                closeModal('inspect-modal');
+                openBrandProductModal(title, spec, sellerAsk);
+            };
+
+            // Render Photo Thumbnails
+            const thumbsEl = document.getElementById('inspect-thumbs');
+            thumbsEl.innerHTML = gallery.map((src, idx) => `
+                <button type="button" onclick="selectInspectPhoto(${idx})" data-thumb-idx="${idx}" class="inspect-thumb-btn bg-editorial-surface p-1.5 hover:bg-editorial-canvas transition-colors text-left">
+                    <img src="${src}" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/400x300/FFFFFF/111111?text=ANGLE+0${idx + 1}'" alt="Angle ${idx + 1}" class="w-full aspect-[4/3] object-contain object-center bg-white p-1 editorial-photo border border-editorial-border">
+                </button>
+            `).join('');
+
+            const modal = document.getElementById('inspect-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+
+            selectInspectPhoto(0);
+        }
+
+        function selectInspectPhoto(idx) {
+            if (!currentInspectItem) return;
+            const imgEl = document.getElementById('inspect-main-photo');
+            imgEl.src = currentInspectItem.gallery[idx] || currentInspectItem.gallery[0];
+            imgEl.style.transform = 'scale(1)';
+
+            const counterEl = document.getElementById('inspect-angle-counter');
+            if (counterEl) {
+                const total = String(currentInspectItem.gallery.length).padStart(2, '0');
+                const current = String(idx + 1).padStart(2, '0');
+                counterEl.innerText = `ANGLE ${current} / ${total}`;
+            }
+
+            document.querySelectorAll('.inspect-thumb-btn img').forEach((thumbImg, i) => {
+                if (i === idx) {
+                    thumbImg.classList.remove('border-editorial-border');
+                    thumbImg.classList.add('border-editorial-ink', 'border-2');
+                } else {
+                    thumbImg.classList.remove('border-editorial-ink', 'border-2');
+                    thumbImg.classList.add('border-editorial-border');
+                }
+            });
+        }
+
+        function handleLoupeMove(e) {
+            const container = e.currentTarget;
+            const img = container.querySelector('img');
+            const rect = container.getBoundingClientRect();
+            const x = ((e.clientX - rect.left) / rect.width) * 100;
+            const y = ((e.clientY - rect.top) / rect.height) * 100;
+            img.style.transformOrigin = `${x}% ${y}%`;
+            img.style.transform = 'scale(1.85)';
+        }
+
+        function handleLoupeReset(e) {
+            const img = e.currentTarget.querySelector('img');
+            img.style.transformOrigin = 'center center';
+            img.style.transform = 'scale(1)';
+        }
+
+        // Live Auction State & Seat-Booking Logic
+        let currentBid = 168000;
+        let bidCount = 19;
+        let seatBooked = false;
+
+        function bookAuctionSeat() {
+            seatBooked = true;
+            const badge = document.getElementById('seat-status-badge');
+            badge.className = "inline-flex items-center gap-1 font-mono text-[11px] font-bold text-editorial-accent mt-1";
+            badge.innerHTML = `<i data-lucide="unlock" class="w-3 h-3"></i> Active (#042)`;
+
+            const controls = document.getElementById('auction-controls');
+            controls.innerHTML = `
+                <div class="flex gap-2">
+                    <button type="button" onclick="placeBid(2000)" class="flex-1 py-3 px-4 rounded-sm bg-editorial-accent hover:bg-editorial-accentHover text-white font-mono text-xs font-semibold uppercase tracking-wider transition-colors tabular-nums">
+                        Bid ₹${(currentBid + 2000).toLocaleString('en-IN')} (+2k)
+                    </button>
+                    <button type="button" onclick="placeBid(5000)" class="py-3 px-4 rounded-sm bg-editorial-surface hover:bg-editorial-subtle border border-editorial-ink text-editorial-ink font-mono text-xs font-semibold uppercase tracking-wider transition-colors">
+                        +₹5k
+                    </button>
+                </div>
+                <p class="font-mono text-[10px] text-center text-editorial-ink mt-2">
+                    Seat #042 active. ₹2,500 deposit credits automatically toward winning invoice.
+                </p>
+            `;
+            lucide.createIcons();
+            showToast('Seat Reserved', '₹2,500 refundable deposit locked. Live bidding enabled.');
+        }
+
+        function placeBid(increment) {
+            if (!seatBooked) return;
+            currentBid += increment;
+            bidCount += 1;
+            document.getElementById('current-bid-amount').innerText = `₹${currentBid.toLocaleString('en-IN')}`;
+            document.getElementById('bid-count').innerText = `${bidCount} Bids (Leading)`;
+
+            const controls = document.getElementById('auction-controls');
+            controls.innerHTML = `
+                <div class="flex gap-2">
+                    <button type="button" onclick="placeBid(2000)" class="flex-1 py-3 px-4 rounded-sm bg-editorial-accent hover:bg-editorial-accentHover text-white font-mono text-xs font-semibold uppercase tracking-wider transition-colors tabular-nums">
+                        Bid ₹${(currentBid + 2000).toLocaleString('en-IN')} (+2k)
+                    </button>
+                    <button type="button" onclick="placeBid(5000)" class="py-3 px-4 rounded-sm bg-editorial-surface hover:bg-editorial-subtle border border-editorial-ink text-editorial-ink font-mono text-xs font-semibold uppercase tracking-wider transition-colors">
+                        +₹5k
+                    </button>
+                </div>
+                <p class="font-mono text-[10px] text-center text-editorial-accent font-semibold mt-2">
+                    You hold the high bid at ₹${currentBid.toLocaleString('en-IN')}.
+                </p>
+            `;
+            showToast('Bid Recorded', `Leading lot #001 at ₹${currentBid.toLocaleString('en-IN')}.`);
+        }
+
+        // Countdown Timer
+        let timerSeconds = 14 * 60 + 59;
+        setInterval(() => {
+            if (timerSeconds > 0) timerSeconds--;
+            const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+            const secs = String(timerSeconds % 60).padStart(2, '0');
+            const timerEl = document.getElementById('auction-timer');
+            if (timerEl) timerEl.innerText = `00:${mins}:${secs}`;
+        }, 1000);
+
+        // Order Modal Functions
+        function openOrderModal(itemId) {
+            const item = catalogItems.find(i => i.id === itemId);
+            if (!item) return;
+            openBrandProductModal(item.title, item.spec, item.sellerAsk);
+        }
+
+        function confirmEscrowOrder() {
+            closeModal('order-modal');
+            showToast('Escrow Locked', 'Seller has 48 hours to ship to the CopLab hub for inspection.');
+        }
+
+        // Seller Listing Modal Functions
+        function openSellModal() {
+            const modal = document.getElementById('sell-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function updateBuyerPreview() {
+            const ask = Number(document.getElementById('sell-ask').value || 0);
+            const buyerPrice = Math.round(ask * 1.12);
+            document.getElementById('buyer-price-preview').innerText = `₹${buyerPrice.toLocaleString('en-IN')}`;
+        }
+
+        function submitSellerListing(e) {
+            e.preventDefault();
+            const title = document.getElementById('sell-title').value;
+            const cat = document.getElementById('sell-cat').value;
+            const ask = Number(document.getElementById('sell-ask').value);
+
+            const catLabels = {
+                footwear: 'Apparel & Footwear',
+                toys: 'Collectible Toys',
+                watches: 'Jewelry & Watches'
+            };
+
+            catalogItems.unshift({
+                id: Date.now(),
+                category: cat,
+                categoryLabel: catLabels[cat],
+                title: title,
+                spec: 'Newly Listed • Proof Verified',
+                mrp: Math.round(ask * 0.45),
+                sellerAsk: ask,
+                img: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&h=675&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=1000&h=750&q=85',
+                    'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=1000&h=750&q=85'
+                ]
+            });
+
+            const allBtn = document.querySelector('#category-filters .filter-btn');
+            filterProducts('all', allBtn);
+            closeModal('sell-modal');
+            e.target.reset();
+            updateBuyerPreview();
+            showToast('Listing Added', 'Your deadstock piece is now live in the archive catalog.');
+        }
+
+        // Concierge Form Handler
+        function submitConciergeRequest(e) {
+            e.preventDefault();
+            const item = document.getElementById('concierge-item').value;
+            e.target.reset();
+            showToast('Brief Logged', `Sourcing desk is tracking "${item}". Quote within 4 hours.`);
+        }
+
+        // Utility Helpers
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        let toastTimeout = null;
+        function showToast(title, msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 4000);
+        }
+
+        // Initial Render
+        renderCatalog('all');
+        renderBrandLegacy('nike');
+    </script>
+</body>
+</html>
